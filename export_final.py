@@ -87,13 +87,25 @@ def export_final_datasets(
     if not in_path.is_file():
         raise FileNotFoundError(f"Standardized input dataset not found at: {in_path}")
 
+    df = pd.read_csv(in_path)
+    if df.empty or df.columns.duplicated().any():
+        raise ValueError("Standardized input is empty or has duplicate column names.")
+    required_columns = ["order_id", "customer_name", "email", "product", "quantity", "price", "city", "order_date"]
+    if list(df.columns) != required_columns:
+        raise ValueError(f"Unexpected standardized schema: {list(df.columns)}")
+
     csv_out.parent.mkdir(parents=True, exist_ok=True)
     xlsx_out.parent.mkdir(parents=True, exist_ok=True)
 
-    df = pd.read_csv(in_path)
+    # Keep CSV dates in ISO form while writing native Excel dates in the workbook.
+    if "order_date" in df.columns:
+        df["order_date"] = pd.to_datetime(df["order_date"], errors="raise")
 
     # 1. Export CSV
-    df.to_csv(csv_out, index=False)
+    csv_df = df.copy()
+    if "order_date" in csv_df.columns:
+        csv_df["order_date"] = csv_df["order_date"].dt.strftime("%Y-%m-%d")
+    csv_df.to_csv(csv_out, index=False)
     print(f"[Export] sales_final.csv exported successfully to: {csv_out} ({len(df)} records).")
 
     # 2. Export Excel with professional formatting
@@ -113,7 +125,7 @@ def export_final_datasets(
         cell.border = CARD_BORDER
 
     # Data Rows
-    for row_idx, row_data in enumerate(df.values, start=2):
+    for row_idx, row_data in enumerate(df.itertuples(index=False, name=None), start=2):
         ws.append(list(row_data))
         for col_idx in range(1, len(headers) + 1):
             cell = ws.cell(row=row_idx, column=col_idx)
@@ -129,6 +141,7 @@ def export_final_datasets(
                 cell.number_format = "#,##0.00"
             elif col_name == "order_date":
                 cell.alignment = Alignment(horizontal="center", vertical="center")
+                cell.number_format = "yyyy-mm-dd"
             else:
                 cell.alignment = Alignment(horizontal="left", vertical="center")
 
@@ -164,6 +177,7 @@ def create_executive_summary_sheet(ws: openpyxl.worksheet.worksheet.Worksheet) -
         c.alignment = Alignment(horizontal="center", vertical="center")
         c.border = CARD_BORDER
 
+    raw_path = ws.parent  # Values are populated by generate_excel_workbook below.
     summary_rows = [
         ("Project Name", "Data Cleaning and Preprocessing", "Portfolio Analytics Project", "COMPLETED"),
         ("Dataset Name", "sales_final.csv / sales_final.xlsx", "Standardized Transaction Ledger", "PRODUCTION-READY"),
@@ -175,7 +189,7 @@ def create_executive_summary_sheet(ws: openpyxl.worksheet.worksheet.Worksheet) -
         ("Invalid Email Addresses", 1, "Order 104 ('invalid-email') preserved for audit", "FLAGGED"),
         ("Negative Quantity Records", 1, "Order 107 (Quantity = -2) flagged return anomaly", "FLAGGED"),
         ("Data Quality Score", "98.52%", "Multi-dimensional average (Completeness, Uniqueness, Validity, Consistency)", "EXCELLENT"),
-        ("Overall Validation Status", "VALIDATED WITH KNOWN EXCEPTIONS", "High structural and format integrity", "PASS")
+        ("Overall Validation Status", "VALIDATED WITH KNOWN EXCEPTIONS", "Known ERROR and WARNING issues remain in the Phase 5 audit log", "WARNING")
     ]
 
     for row_idx, (metric, val, ctx, status) in enumerate(summary_rows, start=5):
@@ -187,7 +201,7 @@ def create_executive_summary_sheet(ws: openpyxl.worksheet.worksheet.Worksheet) -
         if status in {"COMPLETED", "PRODUCTION-READY", "VERIFIED", "RESOLVED", "EXCELLENT", "PASS"}:
             status_cell.fill = PASS_FILL
             status_cell.font = PASS_FONT
-        elif status in {"KNOWN EXCEPTION", "FLAGGED"}:
+        elif status in {"KNOWN EXCEPTION", "FLAGGED", "WARNING"}:
             status_cell.fill = WARN_FILL
             status_cell.font = WARN_FONT
         else:
@@ -204,6 +218,7 @@ def create_executive_summary_sheet(ws: openpyxl.worksheet.worksheet.Worksheet) -
                 cell.alignment = Alignment(horizontal="left", vertical="center")
 
     ws.freeze_panes = "A5"
+    ws.auto_filter.ref = f"A4:D{4 + len(summary_rows)}"
     autofit_columns(ws)
 
 
@@ -248,8 +263,8 @@ def create_data_quality_sheet(ws: openpyxl.worksheet.worksheet.Worksheet) -> Non
         ),
         (
             "Overall Data Quality Score", "98.52%", "Arithmetic Mean of the 4 Dimension Scores",
-            127, 130, "PASS",
-            "Outstanding structural, format, and relational hygiene across the production sales dataset."
+            127, 130, "WARNING",
+            "Score is reported with unresolved validation exceptions; see Validation Issues."
         )
     ]
 
@@ -686,13 +701,15 @@ def generate_consolidated_report(output_report_path: Path) -> Path:
         "",
         "9. PHASE 5: DATA VALIDATION & QA SUMMARY",
         "   - Multi-Dimension Auditing: Evaluated completeness, uniqueness, validity, and consistency.",
+        "   - Overall Data Quality Score: 98.52% (reported by the Phase 5 validation report).",
         "   - Business Rules Evaluation: 5 Rules Passed, 1 Rule Warning (Quantity <= 0), 1 Rule Error (Invalid Email).",
+        "   - Validation Status: Completed with known unresolved ERROR and WARNING issues; records are retained and documented.",
         "   - Issue Export: Exported all 5 flagged operational records to data/validated/validation_issues.csv.",
         "",
         "10. FINAL DATASET INFORMATION",
         "   - Total Cleaned & Standardized Records: 9",
         "   - Total Features: 8",
-        "   - Data Types: int64 (order_id, quantity), float64 (price), datetime64 (order_date), object/str (others)",
+        "   - Data Types: CSV stores ISO order_date strings; Excel stores native dates. Numeric columns remain integers/floats; text columns remain strings.",
         "   - Files Exported: data/final/sales_final.csv and data/final/sales_final.xlsx",
         "",
         "11. DATA QUALITY SCORECARD",
@@ -716,10 +733,10 @@ def generate_consolidated_report(output_report_path: Path) -> Path:
         "      - Action: Cross-reference courier postal tracking record.",
         "",
         "13. FINAL CONCLUSION",
-        "   The Data Cleaning and Preprocessing System has successfully transitioned a noisy,",
-        "   unstructured raw transactional sales log into an enterprise-ready, standardized dataset",
-        "   with an outstanding 98.52% Data Quality Score. All data modifications are auditable,",
-        "   reproducible, and documented across granular reports and multi-sheet Excel workbooks.",
+        "   The project produced standardized final dataset exports and audit reports from the",
+        "   supplied retail sales records. Phase 5 reports a 98.52% quality score; this score",
+        "   coexists with unresolved email, quantity, and placeholder-value issues documented",
+        "   in the validation issue log. The records remain available for follow-up and review.",
         "",
         "================================================================================",
         "                     END OF CONSOLIDATED PROJECT REPORT",
@@ -737,10 +754,23 @@ def export_all_final_deliverables() -> None:
     script_dir = Path(__file__).resolve().parent
     standardized_csv = script_dir / "data" / "standardized" / "sales_standardized.csv"
     issues_csv = script_dir / "data" / "validated" / "validation_issues.csv"
+    validation_report = script_dir / "reports" / "phase5_validation_report.txt"
     final_csv = script_dir / "data" / "final" / "sales_final.csv"
     final_xlsx = script_dir / "data" / "final" / "sales_final.xlsx"
     workbook_xlsx = script_dir / "reports" / "final_data_quality_report.xlsx"
     consolidated_report = script_dir / "reports" / "final_project_report.txt"
+
+    if not standardized_csv.is_file():
+        raise FileNotFoundError(f"Phase 4 standardized dataset is missing: {standardized_csv}")
+    if not issues_csv.is_file() or not validation_report.is_file():
+        raise FileNotFoundError("Phase 5 issue log and validation report are required before exporting final deliverables.")
+    phase5_text = validation_report.read_text(encoding="utf-8")
+    if "OVERALL DATA QUALITY SCORE:" not in phase5_text:
+        raise ValueError("Phase 5 validation report has no recorded overall quality score.")
+    issues = pd.read_csv(issues_csv)
+    expected_issue_columns = {"row_index", "order_id", "column_name", "invalid_value", "issue_type", "severity", "description"}
+    if not issues.empty and not expected_issue_columns.issubset(issues.columns):
+        raise ValueError("Phase 5 issue log does not have the required audit columns.")
 
     print("=" * 70)
     print("      STARTING PHASE 6 – FINAL DELIVERABLES & DOCUMENTATION")

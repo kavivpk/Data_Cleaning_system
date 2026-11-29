@@ -5,6 +5,8 @@ Project: Data Cleaning and Preprocessing System
 """
 
 import hashlib
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -71,8 +73,10 @@ class TestFinalDeliverables(unittest.TestCase):
         # Compare cities
         self.assertListEqual(list(df_csv["city"]), list(df_xlsx["city"]))
 
-        # Compare dates
-        self.assertListEqual(list(df_csv["order_date"]), list(df_xlsx["order_date"]))
+        # CSV keeps ISO strings; Excel stores native dates. Compare normalized dates.
+        dates_csv = pd.to_datetime(df_csv["order_date"]).dt.strftime("%Y-%m-%d")
+        dates_xlsx = pd.to_datetime(df_xlsx["order_date"]).dt.strftime("%Y-%m-%d")
+        self.assertListEqual(list(dates_csv), list(dates_xlsx))
 
     def test_04_excel_workbook_sheets(self):
         """Test that final_data_quality_report.xlsx exists and contains all 5 required sheets."""
@@ -136,6 +140,26 @@ class TestFinalDeliverables(unittest.TestCase):
         df_raw = pd.read_csv(self.raw_csv)
         self.assertEqual(len(df_raw), 10, "Raw dataset must retain exactly 10 initial records.")
         self.assertIn("Customer_Name", df_raw.columns)
+
+    def test_08_pipeline_execution_and_previous_report_preservation(self):
+        """Run Phase 6 pipeline and verify it does not rewrite source/audit artifacts."""
+        protected = [
+            self.raw_csv,
+            self.project_root / "reports" / "phase3_cleaning_report.txt",
+            self.project_root / "reports" / "phase4_standardization_report.txt",
+            self.project_root / "reports" / "phase5_validation_report.txt",
+        ]
+        before = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in protected}
+        result = subprocess.run(
+            [sys.executable, str(self.project_root / "run_pipeline.py")],
+            cwd=self.project_root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for path in protected:
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), before[path], str(path))
 
 
 if __name__ == "__main__":

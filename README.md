@@ -4,9 +4,8 @@
 [![Pandas](https://img.shields.io/badge/Pandas-2.0+-green.svg)](https://pandas.pydata.org/)
 [![openpyxl](https://img.shields.io/badge/openpyxl-3.1+-orange.svg)](https://openpyxl.readthedocs.io/)
 [![Data Quality Score](https://img.shields.io/badge/Data%20Quality%20Score-98.52%25-brightgreen.svg)](#data-quality-scoring-methodology)
-[![Tests](https://img.shields.io/badge/Tests-26%20Passed-success.svg)](#testing-and-verification)
 
-An enterprise-grade, reproducible **Data Cleaning, Standardization, and Quality Assurance System** built with Python, Pandas, and openpyxl. This portfolio project demonstrates a rigorous 6-phase engineering lifecycle that transforms noisy, unstructured e-commerce transaction data into audited, production-ready analytical assets.
+A reproducible **Data Cleaning, Standardization, and Quality Assurance System** built with Python, Pandas, and openpyxl. It transforms sample retail sales transactions into cleaned and standardized data, retains validation exceptions for review, and exports final datasets with audit reports.
 
 ---
 
@@ -274,8 +273,8 @@ pip install -r requirements.txt
 
 ## Execution Commands
 
-### Run the Master End-to-End Pipeline
-Executes all project phases (Phase 2 to Phase 6) sequentially with automatic prerequisite checking:
+### Run the Master Pipeline
+Checks the existing Phase 2–5 datasets and reports, then generates Phase 6 deliverables. This preserves the raw data and the completed earlier phase reports:
 ```powershell
 python run_pipeline.py
 ```
@@ -298,7 +297,7 @@ python export_final.py
 
 ### Run the Automated Test Suite
 ```powershell
-# Run all 26 unit and integration tests across all phases
+# Run all unit and integration tests across the project
 python -m unittest discover tests
 
 # Or run specific phase tests
@@ -362,20 +361,19 @@ python -m unittest tests/test_final_deliverables.py
 
 ## Future Enhancements
 
-- **Phase 7: Advanced Outlier & Return Modeling**: Integrate automated isolation and credit-memo reconciliation for negative return quantities (`quantity = -2`).
-- **Phase 8: Automated Data Ingestion Watcher**: Build a file-system watcher (e.g., using `watchdog`) that triggers `run_pipeline.py` automatically whenever new batch files land in `data/raw/`.
-- **Phase 9: Great Expectations Integration**: Complement the built-in validation suite with declarative Great Expectations test suites for enterprise data mesh governance.
-- **Phase 10: CI/CD GitHub Actions Workflow**: Add a GitHub Actions workflow (`.github/workflows/pipeline.yml`) to run the 26-test regression suite on every pull request.
+- Add configurable input paths and validation rules for datasets with different schemas.
+- Extend tests to cover export equivalence and failure handling for incomplete prerequisite artifacts.
+- Add richer source lineage and remediation tracking for unresolved validation issues.
 
 ---
 
 ## Author & Contact
 
-**Project Lead**: Kaviyarasan (Data Analytics Engineer)  
-- **Location**: Tamil Nadu, India  
-- **Portfolio**: [GitHub Profile](https://github.com/)  
-- **LinkedIn**: [LinkedIn Profile](https://linkedin.com/)  
-- **Project Repository**: [Data_Clearning_System](https://github.com/)  
+**Name**: [Add author name]  
+- **Role or background**: [Add if desired]  
+- **Portfolio**: [Add portfolio URL]  
+- **LinkedIn**: [Add LinkedIn URL]  
+- **Project Repository**: [Add repository URL]  
 
 ---
 

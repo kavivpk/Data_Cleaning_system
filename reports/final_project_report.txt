@@ -72,13 +72,15 @@
 
 9. PHASE 5: DATA VALIDATION & QA SUMMARY
    - Multi-Dimension Auditing: Evaluated completeness, uniqueness, validity, and consistency.
+   - Overall Data Quality Score: 98.52% (reported by the Phase 5 validation report).
    - Business Rules Evaluation: 5 Rules Passed, 1 Rule Warning (Quantity <= 0), 1 Rule Error (Invalid Email).
+   - Validation Status: Completed with known unresolved ERROR and WARNING issues; records are retained and documented.
    - Issue Export: Exported all 5 flagged operational records to data/validated/validation_issues.csv.
 
 10. FINAL DATASET INFORMATION
    - Total Cleaned & Standardized Records: 9
    - Total Features: 8
-   - Data Types: int64 (order_id, quantity), float64 (price), datetime64 (order_date), object/str (others)
+   - Data Types: CSV stores ISO order_date strings; Excel stores native dates. Numeric columns remain integers/floats; text columns remain strings.
    - Files Exported: data/final/sales_final.csv and data/final/sales_final.xlsx
 
 11. DATA QUALITY SCORECARD
@@ -102,10 +104,10 @@
       - Action: Cross-reference courier postal tracking record.
 
 13. FINAL CONCLUSION
-   The Data Cleaning and Preprocessing System has successfully transitioned a noisy,
-   unstructured raw transactional sales log into an enterprise-ready, standardized dataset
-   with an outstanding 98.52% Data Quality Score. All data modifications are auditable,
-   reproducible, and documented across granular reports and multi-sheet Excel workbooks.
+   The project produced standardized final dataset exports and audit reports from the
+   supplied retail sales records. Phase 5 reports a 98.52% quality score; this score
+   coexists with unresolved email, quantity, and placeholder-value issues documented
+   in the validation issue log. The records remain available for follow-up and review.
 
 ================================================================================
                      END OF CONSOLIDATED PROJECT REPORT
