@@ -1,0 +1,523 @@
+{
+  "name": "phase7_data_quality_sales_dashboard",
+  "compatibilityLevel": 1550,
+  "model": {
+    "culture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "FinalSales",
+        "columns": [
+          {
+            "name": "order_id",
+            "dataType": "int64",
+            "sourceColumn": "order_id",
+            "formatString": "#,0"
+          },
+          {
+            "name": "customer_name",
+            "dataType": "string",
+            "sourceColumn": "customer_name"
+          },
+          {
+            "name": "email",
+            "dataType": "string",
+            "sourceColumn": "email"
+          },
+          {
+            "name": "product",
+            "dataType": "string",
+            "sourceColumn": "product"
+          },
+          {
+            "name": "quantity",
+            "dataType": "int64",
+            "sourceColumn": "quantity",
+            "formatString": "#,0"
+          },
+          {
+            "name": "price",
+            "dataType": "double",
+            "sourceColumn": "price",
+            "formatString": "\"\u20b9\"#,##0.00"
+          },
+          {
+            "name": "city",
+            "dataType": "string",
+            "sourceColumn": "city"
+          },
+          {
+            "name": "order_date",
+            "dataType": "dateTime",
+            "sourceColumn": "order_date",
+            "formatString": "yyyy-mm-dd"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "FinalSales",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"E:\\\\Project\\\\Data_Clearning_System\\\\data\\\\final\\\\sales_final.csv\"),[Delimiter=\",\", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.None]),",
+                "    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{",
+                "        {\"order_id\", Int64.Type},",
+                "        {\"customer_name\", type text},",
+                "        {\"email\", type text},",
+                "        {\"product\", type text},",
+                "        {\"quantity\", Int64.Type},",
+                "        {\"price\", type number},",
+                "        {\"city\", type text},",
+                "        {\"order_date\", type date}",
+                "    })",
+                "in",
+                "    #\"Changed Type\""
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Orders",
+            "expression": "DISTINCTCOUNT ( FinalSales[order_id] )",
+            "formatString": "#,0",
+            "description": "Distinct count of final orders."
+          },
+          {
+            "name": "Total Revenue",
+            "expression": "SUMX ( FinalSales, FinalSales[quantity] * FinalSales[price] )",
+            "formatString": "\"\u20b9\"#,##0.00;(\"\u20b9\"#,##0.00);\"\u20b9\"0.00",
+            "description": "Net revenue accounting for returns/negative quantities (\u20b9139,900.00)."
+          },
+          {
+            "name": "Total Customers",
+            "expression": "CALCULATE ( DISTINCTCOUNT ( FinalSales[customer_name] ), FILTER ( FinalSales, NOT ISBLANK ( FinalSales[customer_name] ) && FinalSales[customer_name] <> \"Unknown\" ) )",
+            "formatString": "#,0",
+            "description": "Distinct customer count excluding Unknown placeholder."
+          },
+          {
+            "name": "Total Products",
+            "expression": "DISTINCTCOUNT ( FinalSales[product] )",
+            "formatString": "#,0",
+            "description": "Distinct product category count (4 products)."
+          },
+          {
+            "name": "Total Quantity",
+            "expression": "SUM ( FinalSales[quantity] )",
+            "formatString": "#,0",
+            "description": "Net quantity sold including returns (10 units)."
+          },
+          {
+            "name": "Total Records",
+            "expression": "COUNTROWS ( FinalSales )",
+            "formatString": "#,0",
+            "description": "Final cleaned record count (9 rows)."
+          },
+          {
+            "name": "Average Order Value",
+            "expression": "DIVIDE ( [Total Revenue], [Total Orders] )",
+            "formatString": "\"\u20b9\"#,##0.00;(\"\u20b9\"#,##0.00);\"\u20b9\"0.00",
+            "description": "Average Order Value (\u20b915,544.44)."
+          },
+          {
+            "name": "Gross Revenue",
+            "expression": "CALCULATE ( [Total Revenue], FinalSales[quantity] > 0 )",
+            "formatString": "\"\u20b9\"#,##0.00;(\"\u20b9\"#,##0.00);\"\u20b9\"0.00",
+            "description": "Gross sales before return deductions (\u20b9169,900.00)."
+          },
+          {
+            "name": "Gross Quantity",
+            "expression": "CALCULATE ( [Total Quantity], FinalSales[quantity] > 0 )",
+            "formatString": "#,0",
+            "description": "Gross units sold before return deductions (12 units)."
+          },
+          {
+            "name": "Data Quality Score",
+            "expression": "CALCULATE ( MAX ( DQMetrics[Score Value] ), DQMetrics[Quality Dimension] = \"Overall Data Quality Score\" )",
+            "formatString": "0.00%",
+            "description": "Overall data quality score from validation report (98.52%)."
+          },
+          {
+            "name": "Raw Records",
+            "expression": "COUNTROWS ( RawSales )",
+            "formatString": "#,0",
+            "description": "Original raw dataset record count (10 rows)."
+          },
+          {
+            "name": "Final Records",
+            "expression": "COUNTROWS ( FinalSales )",
+            "formatString": "#,0",
+            "description": "Final dataset record count (9 rows)."
+          },
+          {
+            "name": "Record Reduction",
+            "expression": "[Raw Records] - [Final Records]",
+            "formatString": "#,0",
+            "description": "Records removed during cleaning (1 duplicate order)."
+          },
+          {
+            "name": "Duplicate Order IDs Before",
+            "expression": "COUNTROWS ( RawSales ) - DISTINCTCOUNT ( RawSales[Order_ID] )",
+            "formatString": "#,0",
+            "description": "Duplicate order IDs before cleaning (1 duplicate: Order 105)."
+          },
+          {
+            "name": "Duplicate Order IDs After",
+            "expression": "COUNTROWS ( FinalSales ) - DISTINCTCOUNT ( FinalSales[order_id] )",
+            "formatString": "#,0",
+            "description": "Duplicate order IDs after cleaning (0 duplicates)."
+          },
+          {
+            "name": "Missing Values Before",
+            "expression": "COUNTBLANK ( RawSales[Order_ID] ) + COUNTBLANK ( RawSales[Customer_Name] ) + COUNTBLANK ( RawSales[Email] ) + COUNTBLANK ( RawSales[Product] ) + COUNTBLANK ( RawSales[Quantity] ) + COUNTBLANK ( RawSales[Price] ) + COUNTBLANK ( RawSales[City] ) + COUNTBLANK ( RawSales[Order_Date] )",
+            "formatString": "#,0",
+            "description": "Total missing cells in raw data (4 missing: Name, Email, Price, City)."
+          },
+          {
+            "name": "Missing Values After",
+            "expression": "COUNTBLANK ( FinalSales[order_id] ) + COUNTBLANK ( FinalSales[customer_name] ) + COUNTBLANK ( FinalSales[email] ) + COUNTBLANK ( FinalSales[product] ) + COUNTBLANK ( FinalSales[quantity] ) + COUNTBLANK ( FinalSales[price] ) + COUNTBLANK ( FinalSales[city] ) + COUNTBLANK ( FinalSales[order_date] )",
+            "formatString": "#,0",
+            "description": "Total missing cells in final data (1 preserved missing email)."
+          },
+          {
+            "name": "Validation Issue Count",
+            "expression": "COUNTROWS ( ValidationIssues )",
+            "formatString": "#,0",
+            "description": "Total validation issues flagged (5 issues)."
+          },
+          {
+            "name": "Error Issue Count",
+            "expression": "CALCULATE ( [Validation Issue Count], ValidationIssues[severity] = \"ERROR\" )",
+            "formatString": "#,0",
+            "description": "Critical validation errors (1 ERROR: invalid email format)."
+          },
+          {
+            "name": "Warning Issue Count",
+            "expression": "CALCULATE ( [Validation Issue Count], ValidationIssues[severity] = \"WARNING\" )",
+            "formatString": "#,0",
+            "description": "Validation warnings (4 WARNINGs: negative qty, missing email, placeholders)."
+          },
+          {
+            "name": "Invalid Records",
+            "expression": "CALCULATE ( DISTINCTCOUNT ( ValidationIssues[order_id] ), ValidationIssues[severity] = \"ERROR\" )",
+            "formatString": "#,0",
+            "description": "Distinct orders with ERROR severity (1 order: 104)."
+          },
+          {
+            "name": "Validation Status",
+            "expression": "IF ( [Error Issue Count] > 0, \"WARNING \u2014 unresolved ERROR issues\", IF ( [Warning Issue Count] > 0, \"WARNING \u2014 review flagged records\", \"PASS\" ) )",
+            "description": "Operational validation status badge."
+          },
+          {
+            "name": "Missing Raw by Column",
+            "expression": "SWITCH ( SELECTEDVALUE ( 'Column List'[Column Name] ), \"order_id\", COUNTBLANK ( RawSales[Order_ID] ), \"customer_name\", COUNTBLANK ( RawSales[Customer_Name] ), \"email\", COUNTBLANK ( RawSales[Email] ), \"product\", COUNTBLANK ( RawSales[Product] ), \"quantity\", COUNTBLANK ( RawSales[Quantity] ), \"price\", COUNTBLANK ( RawSales[Price] ), \"city\", COUNTBLANK ( RawSales[City] ), \"order_date\", COUNTBLANK ( RawSales[Order_Date] ), BLANK () )",
+            "formatString": "#,0",
+            "description": "Raw missing count dynamically mapped by column name."
+          },
+          {
+            "name": "Missing Final by Column",
+            "expression": "SWITCH ( SELECTEDVALUE ( 'Column List'[Column Name] ), \"order_id\", COUNTBLANK ( FinalSales[order_id] ), \"customer_name\", COUNTBLANK ( FinalSales[customer_name] ), \"email\", COUNTBLANK ( FinalSales[email] ), \"product\", COUNTBLANK ( FinalSales[product] ), \"quantity\", COUNTBLANK ( FinalSales[quantity] ), \"price\", COUNTBLANK ( FinalSales[price] ), \"city\", COUNTBLANK ( FinalSales[city] ), \"order_date\", COUNTBLANK ( FinalSales[order_date] ), BLANK () )",
+            "formatString": "#,0",
+            "description": "Final missing count dynamically mapped by column name."
+          }
+        ]
+      },
+      {
+        "name": "RawSales",
+        "columns": [
+          {
+            "name": "Order_ID",
+            "dataType": "int64",
+            "sourceColumn": "Order_ID",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Customer_Name",
+            "dataType": "string",
+            "sourceColumn": "Customer_Name"
+          },
+          {
+            "name": "Email",
+            "dataType": "string",
+            "sourceColumn": "Email"
+          },
+          {
+            "name": "Product",
+            "dataType": "string",
+            "sourceColumn": "Product"
+          },
+          {
+            "name": "Quantity",
+            "dataType": "int64",
+            "sourceColumn": "Quantity",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Price",
+            "dataType": "double",
+            "sourceColumn": "Price",
+            "formatString": "\"\u20b9\"#,##0.00"
+          },
+          {
+            "name": "City",
+            "dataType": "string",
+            "sourceColumn": "City"
+          },
+          {
+            "name": "Order_Date",
+            "dataType": "string",
+            "sourceColumn": "Order_Date"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "RawSales",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"E:\\\\Project\\\\Data_Clearning_System\\\\data\\\\raw\\\\sales_dirty.csv\"),[Delimiter=\",\", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.None]),",
+                "    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{",
+                "        {\"Order_ID\", Int64.Type},",
+                "        {\"Customer_Name\", type text},",
+                "        {\"Email\", type text},",
+                "        {\"Product\", type text},",
+                "        {\"Quantity\", Int64.Type},",
+                "        {\"Price\", type number},",
+                "        {\"City\", type text},",
+                "        {\"Order_Date\", type text}",
+                "    })",
+                "in",
+                "    #\"Changed Type\""
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "ValidationIssues",
+        "columns": [
+          {
+            "name": "row_index",
+            "dataType": "int64",
+            "sourceColumn": "row_index",
+            "formatString": "#,0"
+          },
+          {
+            "name": "order_id",
+            "dataType": "int64",
+            "sourceColumn": "order_id",
+            "formatString": "#,0"
+          },
+          {
+            "name": "column_name",
+            "dataType": "string",
+            "sourceColumn": "column_name"
+          },
+          {
+            "name": "invalid_value",
+            "dataType": "string",
+            "sourceColumn": "invalid_value"
+          },
+          {
+            "name": "issue_type",
+            "dataType": "string",
+            "sourceColumn": "issue_type"
+          },
+          {
+            "name": "severity",
+            "dataType": "string",
+            "sourceColumn": "severity"
+          },
+          {
+            "name": "description",
+            "dataType": "string",
+            "sourceColumn": "description"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "ValidationIssues",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"E:\\\\Project\\\\Data_Clearning_System\\\\data\\\\validated\\\\validation_issues.csv\"),[Delimiter=\",\", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.None]),",
+                "    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{",
+                "        {\"row_index\", Int64.Type},",
+                "        {\"order_id\", Int64.Type},",
+                "        {\"column_name\", type text},",
+                "        {\"invalid_value\", type text},",
+                "        {\"issue_type\", type text},",
+                "        {\"severity\", type text},",
+                "        {\"description\", type text}",
+                "    })",
+                "in",
+                "    #\"Changed Type\""
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "DQMetrics",
+        "columns": [
+          {
+            "name": "Quality Dimension",
+            "dataType": "string",
+            "sourceColumn": "Quality Dimension"
+          },
+          {
+            "name": "Description",
+            "dataType": "string",
+            "sourceColumn": "Description"
+          },
+          {
+            "name": "Score (%)",
+            "dataType": "string",
+            "sourceColumn": "Score (%)"
+          },
+          {
+            "name": "Status",
+            "dataType": "string",
+            "sourceColumn": "Status"
+          },
+          {
+            "name": "Score Value",
+            "dataType": "double",
+            "sourceColumn": "Score Value",
+            "formatString": "0.00%"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DQMetrics",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Excel.Workbook(File.Contents(\"E:\\\\Project\\\\Data_Clearning_System\\\\reports\\\\final_data_quality_report.xlsx\"), null, true),",
+                "    #\"Data Quality_Sheet\" = Source{[Item=\"Data Quality\",Kind=\"Sheet\"]}[Data],",
+                "    #\"Promoted Headers\" = Table.PromoteHeaders(#\"Data Quality_Sheet\", [PromoteAllScalars=true]),",
+                "    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{",
+                "        {\"Quality Dimension\", type text},",
+                "        {\"Description\", type text},",
+                "        {\"Score (%)\", type text},",
+                "        {\"Status\", type text}",
+                "    }),",
+                "    #\"Added Score Value\" = Table.AddColumn(#\"Changed Type\", \"Score Value\", each Number.FromText(Text.Replace([#\"Score (%)\"], \"%\", \"\")) / 100, type number)",
+                "in",
+                "    #\"Added Score Value\""
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "DateTable",
+        "columns": [
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Date",
+            "formatString": "yyyy-mm-dd"
+          },
+          {
+            "name": "Month Start",
+            "dataType": "dateTime",
+            "sourceColumn": "Month Start",
+            "formatString": "yyyy-mm-dd"
+          },
+          {
+            "name": "Year Month",
+            "dataType": "string",
+            "sourceColumn": "Year Month",
+            "sortByColumn": "Month Start"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DateTable",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = List.Dates(#date(2026, 1, 1), 10, #duration(1, 0, 0, 0)),",
+                "    #\"Converted to Table\" = Table.FromList(Source, Splitter.SplitByNothing(), {\"Date\"}, null, ExtraValues.Error),",
+                "    #\"Changed Type\" = Table.TransformColumnTypes(#\"Converted to Table\",{{\"Date\", type date}}),",
+                "    #\"Added Month Start\" = Table.AddColumn(#\"Changed Type\", \"Month Start\", each Date.StartOfMonth([Date]), type date),",
+                "    #\"Added Year Month\" = Table.AddColumn(#\"Added Month Start\", \"Year Month\", each Date.ToText([Date], \"MMM yyyy\"), type text)",
+                "in",
+                "    #\"Added Year Month\""
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Column List",
+        "columns": [
+          {
+            "name": "Column Name",
+            "dataType": "string",
+            "sourceColumn": "Column Name"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Column List",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #table(type table [#\"Column Name\" = text], {",
+                "        {\"order_id\"}, {\"customer_name\"}, {\"email\"}, {\"product\"},",
+                "        {\"quantity\"}, {\"price\"}, {\"city\"}, {\"order_date\"}",
+                "    })",
+                "in",
+                "    Source"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "DateTable_to_FinalSales",
+        "fromTable": "FinalSales",
+        "fromColumn": "order_date",
+        "toTable": "DateTable",
+        "toColumn": "Date"
+      },
+      {
+        "name": "FinalSales_to_ValidationIssues",
+        "fromTable": "ValidationIssues",
+        "fromColumn": "order_id",
+        "toTable": "FinalSales",
+        "toColumn": "order_id"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"FinalSales\", \"RawSales\", \"ValidationIssues\", \"DQMetrics\", \"DateTable\", \"Column List\"]"
+      }
+    ]
+  }
+}

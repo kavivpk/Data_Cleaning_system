@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "artifacts": [
+    {
+      "report": {
+        "path": "phase7_data_quality_sales_dashboard.Report"
+      }
+    }
+  ],
+  "settings": {}
+}

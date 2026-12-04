@@ -1,0 +1,9 @@
+{
+  "version": "1.0",
+  "datasetReference": {
+    "byPath": {
+      "path": "../phase7_data_quality_sales_dashboard.SemanticModel"
+    },
+    "byConnection": null
+  }
+}

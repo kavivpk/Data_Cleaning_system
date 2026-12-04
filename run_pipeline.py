@@ -8,6 +8,7 @@ Description: Executes the full data processing pipeline across all phases in seq
                3. Phase 4: Data Standardization (snake_case, Text Casing, Categories)
                4. Phase 5: Data Validation & QA (Rules, Scores, Issue Logging)
                5. Phase 6: Final Deliverables (CSV, Excel Workbook, Consolidated Report)
+               6. Phase 7: Power BI Project & Analytics Dashboard (PBIP, DAX, HTML)
              Stops immediately on error, reports execution time, and validates integrity.
 """
 
@@ -71,7 +72,7 @@ def main() -> None:
         if "OVERALL DATA QUALITY SCORE:" not in validation_report:
             raise ValueError("Phase 5 report does not contain an overall quality score.")
 
-        print("[5/5] Running Phase 6: Final Deliverables & Documentation...")
+        print("[5/6] Running Phase 6: Final Deliverables & Documentation...")
         from export_final import export_all_final_deliverables
         export_all_final_deliverables()
         for artifact in ("data/final/sales_final.csv", "data/final/sales_final.xlsx",
@@ -79,6 +80,19 @@ def main() -> None:
             path = project_root / artifact
             if not path.is_file() or path.stat().st_size == 0:
                 raise FileNotFoundError(f"Phase 6 did not create a valid deliverable: {path}")
+        completed_stages += 1
+
+        print("[6/6] Running Phase 7: Power BI Project & Analytics Dashboard Generation...")
+        from generate_powerbi_project import main as generate_phase7
+        generate_phase7()
+        for artifact in ("reports/phase7_data_quality_sales_dashboard.pbip",
+                         "reports/phase7_data_quality_sales_dashboard.Report/report.json",
+                         "reports/phase7_data_quality_sales_dashboard.SemanticModel/model.bim",
+                         "reports/launch_powerbi.py",
+                         "reports/phase7_interactive_dashboard.html"):
+            path = project_root / artifact
+            if not path.is_file() or path.stat().st_size == 0:
+                raise FileNotFoundError(f"Phase 7 did not create a valid deliverable: {path}")
         completed_stages += 1
     except Exception as exc:
         print(f"\n[FATAL ERROR] Pipeline stopped: {exc}", file=sys.stderr)
@@ -89,7 +103,7 @@ def main() -> None:
     print("\n" + "=" * 80)
     print("                 ALL PIPELINE PHASES COMPLETED SUCCESSFULLY!")
     print("=" * 80)
-    print(f"Stages Verified/Executed:  {completed_stages}/5 (Phases 2–5 verified; Phase 6 executed)")
+    print(f"Stages Verified/Executed:  {completed_stages}/6 (Phases 2–5 verified; Phases 6–7 executed)")
     print(f"Total Time:       {total_duration:.2f}s")
     print("\nFinal Deliverables Generated:")
     print("  * Final CSV:       data/final/sales_final.csv")
@@ -97,6 +111,9 @@ def main() -> None:
     print("  * Quality Report:  reports/final_data_quality_report.xlsx (5 sheets)")
     print("  * Full Report:     reports/final_project_report.txt")
     print("  * Issues Audit:    data/validated/validation_issues.csv")
+    print("  * Power BI Project:reports/phase7_data_quality_sales_dashboard.pbip")
+    print("  * Power BI Launch: reports/launch_powerbi.py")
+    print("  * Interactive HTML:reports/phase7_interactive_dashboard.html")
     print("=" * 80 + "\n")
 
 

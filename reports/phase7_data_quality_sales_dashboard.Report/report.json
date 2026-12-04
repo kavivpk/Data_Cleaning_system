@@ -1,0 +1,225 @@
+{
+  "config": "{\"version\": \"5.50\", \"themeCollection\": {\"baseTheme\": {\"name\": \"CY24SU02\", \"version\": \"5.55\", \"type\": 2}, \"customTheme\": {\"name\": \"DataQualitySalesTheme\", \"dataColors\": [\"#1B2A4A\", \"#008080\", \"#2563EB\", \"#F59E0B\", \"#DC2626\", \"#10B981\", \"#6366F1\", \"#8B5CF6\"], \"background\": \"#FFFFFF\", \"foreground\": \"#1F2937\", \"tableAccent\": \"#008080\"}}, \"activeSectionIndex\": 0, \"defaultDrillFilterOtherVisuals\": true}",
+  "layoutOptimization": 0,
+  "sections": [
+    {
+      "name": "ExecutiveOverview",
+      "displayName": "Executive Overview",
+      "filters": "[]",
+      "height": 720,
+      "width": 1280,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 15,
+          "width": 1240,
+          "height": 60,
+          "z": 0,
+          "config": "{\"name\": \"title_banner\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 15, \"z\": 0, \"width\": 1240, \"height\": 60}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Executive Sales & Data Quality Overview\", \"textStyle\": {\"fontFamily\": \"Segoe UI\", \"fontSize\": \"22pt\", \"fontWeight\": \"bold\", \"color\": \"#1B2A4A\"}}]}]}}]}}}"
+        },
+        {
+          "x": 20,
+          "y": 85,
+          "width": 380,
+          "height": 80,
+          "z": 1,
+          "config": "{\"name\": \"slicer_date\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 85, \"z\": 1, \"width\": 380, \"height\": 80}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"DateTable.Date\"}]}}}"
+        },
+        {
+          "x": 420,
+          "y": 85,
+          "width": 380,
+          "height": 80,
+          "z": 2,
+          "config": "{\"name\": \"slicer_city\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 420, \"y\": 85, \"z\": 2, \"width\": 380, \"height\": 80}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"FinalSales.city\"}]}}}"
+        },
+        {
+          "x": 820,
+          "y": 85,
+          "width": 440,
+          "height": 80,
+          "z": 3,
+          "config": "{\"name\": \"slicer_product\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 820, \"y\": 85, \"z\": 3, \"width\": 440, \"height\": 80}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"FinalSales.product\"}]}}}"
+        },
+        {
+          "x": 20,
+          "y": 180,
+          "width": 190,
+          "height": 110,
+          "z": 4,
+          "config": "{\"name\": \"kpi_total_orders\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 180, \"z\": 4, \"width\": 190, \"height\": 110}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"FinalSales.Total Orders\"}]}}}"
+        },
+        {
+          "x": 230,
+          "y": 180,
+          "width": 210,
+          "height": 110,
+          "z": 5,
+          "config": "{\"name\": \"kpi_total_revenue\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 230, \"y\": 180, \"z\": 5, \"width\": 210, \"height\": 110}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"FinalSales.Total Revenue\"}]}}}"
+        },
+        {
+          "x": 460,
+          "y": 180,
+          "width": 190,
+          "height": 110,
+          "z": 6,
+          "config": "{\"name\": \"kpi_total_customers\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 460, \"y\": 180, \"z\": 6, \"width\": 190, \"height\": 110}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"FinalSales.Total Customers\"}]}}}"
+        },
+        {
+          "x": 670,
+          "y": 180,
+          "width": 180,
+          "height": 110,
+          "z": 7,
+          "config": "{\"name\": \"kpi_total_products\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 670, \"y\": 180, \"z\": 7, \"width\": 180, \"height\": 110}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"FinalSales.Total Products\"}]}}}"
+        },
+        {
+          "x": 870,
+          "y": 180,
+          "width": 200,
+          "height": 110,
+          "z": 8,
+          "config": "{\"name\": \"kpi_dq_score\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 870, \"y\": 180, \"z\": 8, \"width\": 200, \"height\": 110}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"FinalSales.Data Quality Score\"}]}}}"
+        },
+        {
+          "x": 1090,
+          "y": 180,
+          "width": 170,
+          "height": 110,
+          "z": 9,
+          "config": "{\"name\": \"kpi_records\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1090, \"y\": 180, \"z\": 9, \"width\": 170, \"height\": 110}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"FinalSales.Total Records\"}]}}}"
+        },
+        {
+          "x": 20,
+          "y": 310,
+          "width": 780,
+          "height": 380,
+          "z": 10,
+          "config": "{\"name\": \"chart_revenue_by_product\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 310, \"z\": 10, \"width\": 780, \"height\": 380}}], \"singleVisual\": {\"visualType\": \"columnChart\", \"projections\": {\"Category\": [{\"queryRef\": \"FinalSales.product\"}], \"Y\": [{\"queryRef\": \"FinalSales.Total Revenue\"}]}}}"
+        },
+        {
+          "x": 820,
+          "y": 310,
+          "width": 440,
+          "height": 380,
+          "z": 11,
+          "config": "{\"name\": \"chart_orders_by_city_preview\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 820, \"y\": 310, \"z\": 11, \"width\": 440, \"height\": 380}}], \"singleVisual\": {\"visualType\": \"barChart\", \"projections\": {\"Category\": [{\"queryRef\": \"FinalSales.city\"}], \"Y\": [{\"queryRef\": \"FinalSales.Total Orders\"}]}}}"
+        }
+      ]
+    },
+    {
+      "name": "DataQualityAnalysis",
+      "displayName": "Data Quality Analysis",
+      "filters": "[]",
+      "height": 720,
+      "width": 1280,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 15,
+          "width": 1240,
+          "height": 50,
+          "z": 0,
+          "config": "{\"name\": \"dq_title_banner\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 15, \"z\": 0, \"width\": 1240, \"height\": 50}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Data Quality, Cleaning & Validation Breakdown\", \"textStyle\": {\"fontFamily\": \"Segoe UI\", \"fontSize\": \"20pt\", \"fontWeight\": \"bold\", \"color\": \"#1B2A4A\"}}]}]}}]}}}"
+        },
+        {
+          "x": 20,
+          "y": 80,
+          "width": 600,
+          "height": 300,
+          "z": 1,
+          "config": "{\"name\": \"chart_missing_comparison\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 80, \"z\": 1, \"width\": 600, \"height\": 300}}], \"singleVisual\": {\"visualType\": \"barChart\", \"projections\": {\"Category\": [{\"queryRef\": \"Column List.Column Name\"}], \"Y\": [{\"queryRef\": \"FinalSales.Missing Raw by Column\"}, {\"queryRef\": \"FinalSales.Missing Final by Column\"}]}}}"
+        },
+        {
+          "x": 640,
+          "y": 80,
+          "width": 320,
+          "height": 300,
+          "z": 2,
+          "config": "{\"name\": \"chart_severity_donut\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 640, \"y\": 80, \"z\": 2, \"width\": 320, \"height\": 300}}], \"singleVisual\": {\"visualType\": \"donutChart\", \"projections\": {\"Category\": [{\"queryRef\": \"ValidationIssues.severity\"}], \"Y\": [{\"queryRef\": \"FinalSales.Validation Issue Count\"}]}}}"
+        },
+        {
+          "x": 980,
+          "y": 80,
+          "width": 280,
+          "height": 140,
+          "z": 3,
+          "config": "{\"name\": \"kpi_duplicate_before_after\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 980, \"y\": 80, \"z\": 3, \"width\": 280, \"height\": 140}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"FinalSales.Duplicate Order IDs Before\"}]}}}"
+        },
+        {
+          "x": 980,
+          "y": 240,
+          "width": 280,
+          "height": 140,
+          "z": 4,
+          "config": "{\"name\": \"kpi_invalid_records\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 980, \"y\": 240, \"z\": 4, \"width\": 280, \"height\": 140}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"FinalSales.Invalid Records\"}]}}}"
+        },
+        {
+          "x": 20,
+          "y": 400,
+          "width": 1240,
+          "height": 300,
+          "z": 5,
+          "config": "{\"name\": \"table_validation_issues\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 400, \"z\": 5, \"width\": 1240, \"height\": 300}}], \"singleVisual\": {\"visualType\": \"tableEx\", \"projections\": {\"Values\": [{\"queryRef\": \"ValidationIssues.row_index\"}, {\"queryRef\": \"ValidationIssues.order_id\"}, {\"queryRef\": \"ValidationIssues.column_name\"}, {\"queryRef\": \"ValidationIssues.invalid_value\"}, {\"queryRef\": \"ValidationIssues.issue_type\"}, {\"queryRef\": \"ValidationIssues.severity\"}, {\"queryRef\": \"ValidationIssues.description\"}]}}}"
+        }
+      ]
+    },
+    {
+      "name": "SalesAnalysis",
+      "displayName": "Sales Analysis",
+      "filters": "[]",
+      "height": 720,
+      "width": 1280,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 15,
+          "width": 1240,
+          "height": 50,
+          "z": 0,
+          "config": "{\"name\": \"sales_title_banner\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 15, \"z\": 0, \"width\": 1240, \"height\": 50}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Comprehensive Sales & Regional Performance\", \"textStyle\": {\"fontFamily\": \"Segoe UI\", \"fontSize\": \"20pt\", \"fontWeight\": \"bold\", \"color\": \"#1B2A4A\"}}]}]}}]}}}"
+        },
+        {
+          "x": 20,
+          "y": 80,
+          "width": 400,
+          "height": 310,
+          "z": 1,
+          "config": "{\"name\": \"chart_revenue_by_product_h\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 80, \"z\": 1, \"width\": 400, \"height\": 310}}], \"singleVisual\": {\"visualType\": \"barChart\", \"projections\": {\"Category\": [{\"queryRef\": \"FinalSales.product\"}], \"Y\": [{\"queryRef\": \"FinalSales.Total Revenue\"}]}}}"
+        },
+        {
+          "x": 440,
+          "y": 80,
+          "width": 400,
+          "height": 310,
+          "z": 2,
+          "config": "{\"name\": \"chart_orders_by_city\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 440, \"y\": 80, \"z\": 2, \"width\": 400, \"height\": 310}}], \"singleVisual\": {\"visualType\": \"columnChart\", \"projections\": {\"Category\": [{\"queryRef\": \"FinalSales.city\"}], \"Y\": [{\"queryRef\": \"FinalSales.Total Orders\"}]}}}"
+        },
+        {
+          "x": 860,
+          "y": 80,
+          "width": 400,
+          "height": 310,
+          "z": 3,
+          "config": "{\"name\": \"chart_monthly_revenue\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 860, \"y\": 80, \"z\": 3, \"width\": 400, \"height\": 310}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"projections\": {\"Category\": [{\"queryRef\": \"DateTable.Year Month\"}], \"Y\": [{\"queryRef\": \"FinalSales.Total Revenue\"}]}}}"
+        },
+        {
+          "x": 20,
+          "y": 410,
+          "width": 600,
+          "height": 290,
+          "z": 4,
+          "config": "{\"name\": \"chart_quantity_by_product\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 410, \"z\": 4, \"width\": 600, \"height\": 290}}], \"singleVisual\": {\"visualType\": \"columnChart\", \"projections\": {\"Category\": [{\"queryRef\": \"FinalSales.product\"}], \"Y\": [{\"queryRef\": \"FinalSales.Total Quantity\"}]}}}"
+        },
+        {
+          "x": 640,
+          "y": 410,
+          "width": 620,
+          "height": 290,
+          "z": 5,
+          "config": "{\"name\": \"table_top_products\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 640, \"y\": 410, \"z\": 5, \"width\": 620, \"height\": 290}}], \"singleVisual\": {\"visualType\": \"tableEx\", \"projections\": {\"Values\": [{\"queryRef\": \"FinalSales.product\"}, {\"queryRef\": \"FinalSales.Total Orders\"}, {\"queryRef\": \"FinalSales.Total Quantity\"}, {\"queryRef\": \"FinalSales.Total Revenue\"}]}}}"
+        }
+      ]
+    }
+  ]
+}

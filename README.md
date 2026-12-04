@@ -101,6 +101,7 @@ E:\Project\Data_Clearning_System\
 ├── standardize_data.py                        # Phase 4: snake_case, text normalization, category mapping
 ├── validate_data.py                           # Phase 5: Multi-dimensional validation & QA scoring
 ├── export_final.py                            # Phase 6: Final deliverables & Excel workbook generator
+├── generate_powerbi_project.py                # Phase 7: Power BI Project & interactive dashboard generator
 ├── run_pipeline.py                            # Master end-to-end pipeline orchestrator
 │
 ├── data/
@@ -121,13 +122,20 @@ E:\Project\Data_Clearning_System\
 │   ├── phase4_standardization_report.txt      # Phase 4 standardization audit report
 │   ├── phase5_validation_report.txt           # Phase 5 QA and scoring report
 │   ├── final_project_report.txt               # Phase 6 consolidated project executive report
-│   └── final_data_quality_report.xlsx         # Phase 6 professional 5-sheet formatted workbook
+│   ├── final_data_quality_report.xlsx         # Phase 6 professional 5-sheet formatted workbook
+│   ├── phase7_powerbi_guide.md                # Phase 7 Power BI complete development guide
+│   ├── phase7_data_quality_sales_dashboard.pbip # Phase 7 Microsoft Power BI Project file
+│   ├── phase7_data_quality_sales_dashboard.Report/ # Phase 7 Power BI report definition & 3 pages
+│   ├── phase7_data_quality_sales_dashboard.SemanticModel/ # Phase 7 Tabular Model BIM & 24 DAX measures
+│   ├── launch_powerbi.py                      # Phase 7 automated Power BI Desktop launcher
+│   └── phase7_interactive_dashboard.html      # Phase 7 standalone interactive web dashboard
 │
 ├── tests/
 │   ├── test_cleaning.py                       # Phase 3 automated unit tests
 │   ├── test_standardization.py                # Phase 4 automated unit tests
 │   ├── test_validation.py                     # Phase 5 automated unit tests
-│   └── test_final_deliverables.py             # Phase 6 automated regression & export tests
+│   ├── test_final_deliverables.py             # Phase 6 automated regression & export tests
+│   └── test_phase7_deliverables.py            # Phase 7 Power BI PBIP & schema unit tests
 │
 └── notebooks/                                 # Exploratory scratchpad workspace
 ```
@@ -346,6 +354,28 @@ python -m unittest tests/test_final_deliverables.py
 
 ### 3. End-to-End Terminal Pipeline Execution
 *(Insert screenshot showing `python run_pipeline.py` terminal output with all green checkmarks)*
+
+### 4. Phase 7 — Power BI & Interactive Analytics Dashboard
+The final phase delivers a production-grade Business Intelligence layer connected directly to `data/final/sales_final.csv`, `data/raw/sales_dirty.csv`, `data/validated/validation_issues.csv`, and `reports/final_data_quality_report.xlsx`.
+
+#### Dashboard Architecture (3 Pages)
+1. **Page 1: Executive Overview**:
+   - High-level KPIs: Total Orders (`9`), Total Revenue (`₹1,39,900.00`), Total Customers (`8`), Total Products (`4`), Total Records (`9`), Data Quality Score (`98.52%`).
+   - Slicers: Date Range, City, and Product.
+   - Core Visuals: Revenue by Product Category column chart and Orders by City preview.
+2. **Page 2: Data Quality Analysis**:
+   - Before vs After Missing Values clustered bar chart (4 raw missing → 1 preserved missing email).
+   - Duplicate Order ID remediation card (1 → 0).
+   - Validation severity donut chart (1 ERROR, 4 WARNINGs) and issue type distribution.
+   - Granular Validation Issues Detail Table with conditional formatting.
+3. **Page 3: Sales Analysis**:
+   - Horizontal Revenue by Product bar chart (Laptop ₹1,35,000; Mouse ₹2,500; Keyboard ₹2,400; Mobile ₹0 [offset by return]).
+   - Orders by City distribution and Daily Sales Progression (Jan 1–10, 2026).
+   - Net Quantity Sold by Product and Top Performing Products summary table.
+
+#### How to Launch & Explore:
+- **Power BI Desktop**: Run `python reports/launch_powerbi.py` or double-click `reports/phase7_data_quality_sales_dashboard.pbip`.
+- **Browser Preview**: Open `reports/phase7_interactive_dashboard.html` in any browser for immediate interactive exploration.
 
 ---
 

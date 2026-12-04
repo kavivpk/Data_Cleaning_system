@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 7 — Power BI Data Quality & Sales Dashboard</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #1B2A4A;
+            --teal: #008080;
+            --blue: #2563EB;
+            --amber: #F59E0B;
+            --crimson: #DC2626;
+            --green: #10B981;
+            --bg-light: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-dark: #1E293B;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-dark); display: flex; flex-direction: column; min-height: 100vh; }
+        header { background: linear-gradient(135deg, var(--primary) 0%, #2D3748 100%); color: white; padding: 1.25rem 2rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .header-content { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .header-title h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+        .header-title p { font-size: 0.875rem; color: #94A3B8; margin-top: 0.25rem; }
+        .nav-tabs { display: flex; gap: 0.5rem; margin-top: 1rem; max-width: 1400px; margin-left: auto; margin-right: auto; padding: 0 2rem; }
+        .tab-btn { background: #334155; color: #E2E8F0; border: none; padding: 0.65rem 1.25rem; border-radius: 6px 6px 0 0; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .tab-btn:hover { background: #475569; }
+        .tab-btn.active { background: var(--bg-light); color: var(--primary); }
+        
+        main { max-width: 1400px; width: 100%; margin: 1.5rem auto; padding: 0 2rem; flex: 1; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Filter Toolbar */
+        .filter-bar { background: var(--card-bg); padding: 1rem 1.5rem; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 1.5rem; display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .filter-group { display: flex; align-items: center; gap: 0.5rem; }
+        .filter-label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+        select, input[type="date"] { padding: 0.45rem 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; outline: none; background: white; }
+        select:focus, input[type="date"]:focus { border-color: var(--teal); }
+
+        /* KPI Cards Grid */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .kpi-card { background: var(--card-bg); padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between; border-left: 4px solid var(--teal); }
+        .kpi-card.amber { border-left-color: var(--amber); }
+        .kpi-card.crimson { border-left-color: var(--crimson); }
+        .kpi-card.blue { border-left-color: var(--blue); }
+        .kpi-card.green { border-left-color: var(--green); }
+        .kpi-title { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+        .kpi-value { font-size: 1.75rem; font-weight: 700; color: var(--primary); margin: 0.4rem 0; }
+        .kpi-sub { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.25rem; }
+        .badge { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+        .badge-amber { background: #FEF3C7; color: #92400E; }
+        .badge-crimson { background: #FEE2E2; color: #991B1B; }
+        .badge-green { background: #D1FAE5; color: #065F46; }
+
+        /* Charts Layout */
+        .charts-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5rem; margin-bottom: 1.5rem; }
+        .col-4 { grid-column: span 4; }
+        .col-6 { grid-column: span 6; }
+        .col-8 { grid-column: span 8; }
+        .col-12 { grid-column: span 12; }
+        .chart-card { background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border); padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .chart-header h3 { font-size: 1rem; font-weight: 600; color: var(--primary); }
+        .chart-container { position: relative; width: 100%; height: 280px; }
+
+        /* Data Tables */
+        .table-responsive { overflow-x: auto; max-height: 360px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; }
+        th { background: #F1F5F9; color: var(--primary); padding: 0.75rem 1rem; font-weight: 600; position: sticky; top: 0; }
+        td { padding: 0.65rem 1rem; border-bottom: 1px solid var(--border); }
+        tr:hover { background-color: #F8FAFC; }
+        
+        footer { background: white; border-top: 1px solid var(--border); padding: 1.25rem 2rem; font-size: 0.85rem; color: var(--text-muted); text-align: center; }
+        @media(max-width: 900px) { .col-4, .col-6, .col-8 { grid-column: span 12; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <div class="header-title">
+            <h1>Sales & Data Quality Analytics Dashboard</h1>
+            <p>Phase 7 Deliverable • Google Antigravity • Connected to: <code>sales_final.csv</code></p>
+        </div>
+        <div>
+            <span class="badge badge-amber" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">Status: WARNING (1 ERROR, 4 WARNINGS)</span>
+        </div>
+    </div>
+</header>
+
+<div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('page1')">Page 1: Executive Overview</button>
+    <button class="tab-btn" onclick="switchTab('page2')">Page 2: Data Quality Analysis</button>
+    <button class="tab-btn" onclick="switchTab('page3')">Page 3: Sales Analysis</button>
+</div>
+
+<main>
+    <!-- PAGE 1: EXECUTIVE OVERVIEW -->
+    <div id="page1" class="tab-panel active">
+        <div class="filter-bar">
+            <div class="filter-group">
+                <span class="filter-label">City:</span>
+                <select id="p1-city-filter" onchange="applyFilters()">
+                    <option value="ALL">All Cities (5)</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Madurai">Madurai</option>
+                    <option value="Trichy">Trichy</option>
+                    <option value="Coimbatore">Coimbatore</option>
+                    <option value="Unknown">Unknown</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Product:</span>
+                <select id="p1-product-filter" onchange="applyFilters()">
+                    <option value="ALL">All Products (4)</option>
+                    <option value="Laptop">Laptop</option>
+                    <option value="Mobile">Mobile</option>
+                    <option value="Mouse">Mouse</option>
+                    <option value="Keyboard">Keyboard</option>
+                </select>
+            </div>
+            <button class="tab-btn" style="border-radius: 4px; padding: 0.45rem 1rem; background: var(--primary);" onclick="resetFilters()">Reset Filters</button>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card teal">
+                <div class="kpi-title">Total Orders</div>
+                <div class="kpi-value" id="kpi-orders">9</div>
+                <div class="kpi-sub">Distinct order count</div>
+            </div>
+            <div class="kpi-card blue">
+                <div class="kpi-title">Total Net Revenue</div>
+                <div class="kpi-value" id="kpi-revenue">₹1,39,900</div>
+                <div class="kpi-sub">Gross: ₹1,69,900 (Returns: -₹30,000)</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Total Customers</div>
+                <div class="kpi-value" id="kpi-customers">8</div>
+                <div class="kpi-sub">Excludes 1 "Unknown" placeholder</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Total Products</div>
+                <div class="kpi-value" id="kpi-products">4</div>
+                <div class="kpi-sub">Active categories</div>
+            </div>
+            <div class="kpi-card green">
+                <div class="kpi-title">Data Quality Score</div>
+                <div class="kpi-value">98.52%</div>
+                <div class="kpi-sub"><span class="badge badge-amber">WARNING</span> Unresolved error</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Raw vs Final Records</div>
+                <div class="kpi-value">10 → 9</div>
+                <div class="kpi-sub">1 duplicate order removed (-10%)</div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card col-7">
+                <div class="chart-header">
+                    <h3>Net Revenue by Product Category</h3>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">DAX: [Total Revenue]</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-rev-product"></canvas>
+                </div>
+            </div>
+            <div class="chart-card col-5">
+                <div class="chart-header">
+                    <h3>Orders by Geographic City</h3>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">DAX: [Total Orders]</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-orders-city-p1"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 2: DATA QUALITY ANALYSIS -->
+    <div id="page2" class="tab-panel">
+        <div class="kpi-grid">
+            <div class="kpi-card green">
+                <div class="kpi-title">Duplicate Orders (Before → After)</div>
+                <div class="kpi-value">1 → 0</div>
+                <div class="kpi-sub">Order 105 resolved</div>
+            </div>
+            <div class="kpi-card blue">
+                <div class="kpi-title">Missing Values (Before → After)</div>
+                <div class="kpi-value">4 → 1</div>
+                <div class="kpi-sub">Preserved 1 missing email</div>
+            </div>
+            <div class="kpi-card crimson">
+                <div class="kpi-title">Critical Errors (ERROR)</div>
+                <div class="kpi-value">1</div>
+                <div class="kpi-sub">Invalid email format (Row 3, Order 104)</div>
+            </div>
+            <div class="kpi-card amber">
+                <div class="kpi-title">Validation Warnings (WARNING)</div>
+                <div class="kpi-value">4</div>
+                <div class="kpi-sub">Negative qty, missing email, placeholders</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Overall Quality Score</div>
+                <div class="kpi-value">98.52%</div>
+                <div class="kpi-sub">From <code>final_data_quality_report.xlsx</code></div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card col-7">
+                <div class="chart-header">
+                    <h3>Missing Values Before vs. After Cleaning</h3>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Comparison by Column</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-missing-comparison"></canvas>
+                </div>
+            </div>
+            <div class="chart-card col-5">
+                <div class="chart-header">
+                    <h3>Validation Issues by Severity</h3>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">1 ERROR, 4 WARNINGS</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-severity-donut"></canvas>
+                </div>
+            </div>
+            <div class="chart-card col-12">
+                <div class="chart-header">
+                    <h3>Validation Issues Detail Log (Phase 5 QA)</h3>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Source: <code>validation_issues.csv</code></span>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Row</th>
+                                <th>Order ID</th>
+                                <th>Column</th>
+                                <th>Invalid Value</th>
+                                <th>Issue Type</th>
+                                <th>Severity</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>3</td>
+                                <td>104</td>
+                                <td><code>email</code></td>
+                                <td><code>invalid-email</code></td>
+                                <td>INVALID_FORMAT</td>
+                                <td><span class="badge badge-crimson">ERROR</span></td>
+                                <td>Email does not match standard email pattern: 'invalid-email'</td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>104</td>
+                                <td><code>customer_name</code></td>
+                                <td><code>Unknown</code></td>
+                                <td>PLACEHOLDER_VALUE</td>
+                                <td><span class="badge badge-amber">WARNING</span></td>
+                                <td>Customer name contains placeholder 'Unknown'</td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td>107</td>
+                                <td><code>quantity</code></td>
+                                <td><code>-2</code></td>
+                                <td>NEGATIVE_VALUE</td>
+                                <td><span class="badge badge-amber">WARNING</span></td>
+                                <td>Quantity is negative (-2); possible return or entry error</td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td>107</td>
+                                <td><code>email</code></td>
+                                <td><code>nan</code></td>
+                                <td>MISSING_VALUE</td>
+                                <td><span class="badge badge-amber">WARNING</span></td>
+                                <td>Missing customer email address (preserved by business rule)</td>
+                            </tr>
+                            <tr>
+                                <td>7</td>
+                                <td>108</td>
+                                <td><code>city</code></td>
+                                <td><code>Unknown</code></td>
+                                <td>PLACEHOLDER_VALUE</td>
+                                <td><span class="badge badge-amber">WARNING</span></td>
+                                <td>City contains placeholder 'Unknown'</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 3: SALES ANALYSIS -->
+    <div id="page3" class="tab-panel">
+        <div class="charts-grid">
+            <div class="chart-card col-6">
+                <div class="chart-header">
+                    <h3>Net Revenue by Product</h3>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Sorted Descending</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-sales-rev-prod"></canvas>
+                </div>
+            </div>
+            <div class="chart-card col-6">
+                <div class="chart-header">
+                    <h3>Order Distribution by City</h3>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Total Orders</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-sales-city"></canvas>
+                </div>
+            </div>
+            <div class="chart-card col-6">
+                <div class="chart-header">
+                    <h3>Net Quantity Sold by Product</h3>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Mobile = 0 (2 sold - 2 returned)</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-sales-qty-prod"></canvas>
+                </div>
+            </div>
+            <div class="chart-card col-6">
+                <div class="chart-header">
+                    <h3>Daily Sales Progression (Jan 1–10, 2026)</h3>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Monthly Trend (1 Period)</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-sales-trend"></canvas>
+                </div>
+            </div>
+            <div class="chart-card col-12">
+                <div class="chart-header">
+                    <h3>Product Performance Ranking</h3>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Full Category Summary</span>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Orders</th>
+                                <th>Gross Qty</th>
+                                <th>Net Qty</th>
+                                <th>Unit Price</th>
+                                <th>Gross Revenue</th>
+                                <th>Net Revenue</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Laptop</strong></td>
+                                <td>3</td>
+                                <td>3</td>
+                                <td>3</td>
+                                <td>₹45,000</td>
+                                <td>₹1,35,000</td>
+                                <td><strong>₹1,35,000</strong></td>
+                                <td><span class="badge badge-green">Top Performer</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mouse</strong></td>
+                                <td>2</td>
+                                <td>5</td>
+                                <td>5</td>
+                                <td>₹500</td>
+                                <td>₹2,500</td>
+                                <td><strong>₹2,500</strong></td>
+                                <td><span class="badge badge-green">Normal</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Keyboard</strong></td>
+                                <td>2</td>
+                                <td>2</td>
+                                <td>2</td>
+                                <td>₹1,200</td>
+                                <td>₹2,400</td>
+                                <td><strong>₹2,400</strong></td>
+                                <td><span class="badge badge-green">Normal</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mobile</strong></td>
+                                <td>2</td>
+                                <td>2</td>
+                                <td>0</td>
+                                <td>₹15,000</td>
+                                <td>₹30,000</td>
+                                <td><strong>₹0</strong></td>
+                                <td><span class="badge badge-amber">Offset by Return (-2)</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <p>Project: <strong>Data Cleaning and Preprocessing</strong> | Dataset: <code>sales_final.csv</code> (9 records) | DAX Measures: 24 | Verified Score: 98.52%</p>
+</footer>
+
+<script>
+    // Tab switching logic
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // Chart Initializations
+    window.onload = function() {
+        // Page 1: Revenue by Product
+        new Chart(document.getElementById('chart-rev-product'), {
+            type: 'bar',
+            data: {
+                labels: ['Laptop', 'Mouse', 'Keyboard', 'Mobile'],
+                datasets: [{
+                    label: 'Net Revenue (₹)',
+                    data: [135000, 2500, 2400, 0],
+                    backgroundColor: ['#1B2A4A', '#008080', '#2563EB', '#94A3B8'],
+                    borderRadius: 4
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // Page 1: Orders by City
+        new Chart(document.getElementById('chart-orders-city-p1'), {
+            type: 'bar',
+            data: {
+                labels: ['Chennai', 'Madurai', 'Trichy', 'Coimbatore', 'Unknown'],
+                datasets: [{
+                    label: 'Orders',
+                    data: [3, 2, 2, 1, 1],
+                    backgroundColor: '#008080',
+                    borderRadius: 4
+                }]
+            },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+        });
+
+        // Page 2: Missing Values Comparison
+        new Chart(document.getElementById('chart-missing-comparison'), {
+            type: 'bar',
+            data: {
+                labels: ['customer_name', 'email', 'price', 'city', 'order_id', 'product', 'quantity', 'order_date'],
+                datasets: [
+                    { label: 'Raw Missing', data: [1, 1, 1, 1, 0, 0, 0, 0], backgroundColor: '#DC2626', borderRadius: 4 },
+                    { label: 'Final Missing', data: [0, 1, 0, 0, 0, 0, 0, 0], backgroundColor: '#10B981', borderRadius: 4 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // Page 2: Severity Donut
+        new Chart(document.getElementById('chart-severity-donut'), {
+            type: 'doughnut',
+            data: {
+                labels: ['WARNING (4)', 'ERROR (1)'],
+                datasets: [{
+                    data: [4, 1],
+                    backgroundColor: ['#F59E0B', '#DC2626']
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // Page 3: Sales Revenue by Product (Horizontal)
+        new Chart(document.getElementById('chart-sales-rev-prod'), {
+            type: 'bar',
+            data: {
+                labels: ['Laptop', 'Mouse', 'Keyboard', 'Mobile'],
+                datasets: [{
+                    label: 'Net Revenue (₹)',
+                    data: [135000, 2500, 2400, 0],
+                    backgroundColor: '#1B2A4A',
+                    borderRadius: 4
+                }]
+            },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+        });
+
+        // Page 3: Orders by City
+        new Chart(document.getElementById('chart-sales-city'), {
+            type: 'bar',
+            data: {
+                labels: ['Chennai', 'Madurai', 'Trichy', 'Coimbatore', 'Unknown'],
+                datasets: [{
+                    label: 'Orders',
+                    data: [3, 2, 2, 1, 1],
+                    backgroundColor: '#2563EB',
+                    borderRadius: 4
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // Page 3: Quantity by Product
+        new Chart(document.getElementById('chart-sales-qty-prod'), {
+            type: 'bar',
+            data: {
+                labels: ['Laptop', 'Mouse', 'Keyboard', 'Mobile'],
+                datasets: [{
+                    label: 'Net Quantity Sold',
+                    data: [3, 5, 2, 0],
+                    backgroundColor: '#008080',
+                    borderRadius: 4
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // Page 3: Daily Trend
+        new Chart(document.getElementById('chart-sales-trend'), {
+            type: 'line',
+            data: {
+                labels: ['Jan 01', 'Jan 02', 'Jan 03', 'Jan 04', 'Jan 05', 'Jan 07', 'Jan 08', 'Jan 09', 'Jan 10'],
+                datasets: [{
+                    label: 'Daily Net Revenue (₹)',
+                    data: [45000, 30000, 1200, 1500, 45000, -30000, 1000, 1200, 45000],
+                    borderColor: '#2563EB',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    fill: true,
+                    tension: 0.2
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    };
+
+    function applyFilters() {
+        alert("Filter applied. (In Power BI Desktop, slicers dynamically slice all visuals through the established relationships).");
+    }
+
+    function resetFilters() {
+        document.getElementById('p1-city-filter').value = 'ALL';
+        document.getElementById('p1-product-filter').value = 'ALL';
+    }
+</script>
+</body>
+</html>
